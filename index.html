@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IngressVane – see what on your PC is exposed, and how to fix it</title>
+<meta name="description" content="IngressVane is a Windows app that shows what on your computer is exposed or weakly protected, in plain language, with the steps to fix it. Nothing about your computer is uploaded.">
+<meta name="theme-color" content="#071a2f">
+<!--
+    One self-contained page: no scripts, fonts or images are loaded from anywhere else.
+    The download buttons link to the installer on GitHub:
+    https://github.com/hemant-bigsun/IngressVane/raw/main/IngressVane-1.0.0-x64.msi
+    When the version changes, update the places marked VERSION (the two links and the two version lines).
+    The pictures of the app are drawings with example results, not screenshots.
+-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 4 5.5v6.2c0 4.6 3.2 8.3 8 9.8 4.8-1.5 8-5.2 8-9.8V5.5z' fill='none' stroke='%230078D4' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --navy-900: #050f1e;
+    --navy-800: #071a2f;
+    --navy-700: #0b2744;
+    --blue: #0078d4;
+    --blue-bright: #4cc2ff;
+    --ink: #0f1722;
+    --muted: #55606e;
+    --line: #e2e6ec;
+    --page: #ffffff;
+    --soft: #f5f7fa;
+    --card: #ffffff;
+    --good: #0f7b0f;
+    --warn: #9d5d00;
+    --bad: #c42b1c;
+    --shadow: 0 1px 2px rgba(15, 23, 34, 0.04), 0 12px 32px rgba(15, 23, 34, 0.07);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #eef1f5;
+      --muted: #a3adba;
+      --line: #25303d;
+      --page: #0a121c;
+      --soft: #0e1824;
+      --card: #111c29;
+      --good: #6ccb5f;
+      --warn: #f2c661;
+      --bad: #ff99a4;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--page);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+  h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif; margin: 0; }
+  h1 { font-size: clamp(2.3rem, 5.2vw, 3.9rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.025em; }
+  h2 { font-size: clamp(1.7rem, 3.3vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+  h3 { font-size: 1.08rem; font-weight: 600; line-height: 1.3; }
+  p { margin: 0; }
+  .eyebrow { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; }
+  .muted { color: var(--muted); }
+  .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: #000; padding: 8px 14px; border-radius: 6px; z-index: 20; }
+  .skip:focus { left: 8px; }
+
+  /* ---- Buttons ---- */
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-weight: 600; text-decoration: none; border-radius: 10px; padding: 14px 24px;
+    border: 1px solid transparent; transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .button svg { width: 18px; height: 18px; flex: none; }
+  .button.primary { background: linear-gradient(180deg, #1a8ae6, #0078d4); color: #fff; box-shadow: 0 8px 24px rgba(0, 120, 212, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+  .button.primary:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(0, 120, 212, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+  .button.ghost { color: #e8f1fb; border-color: rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.05); }
+  .button.ghost:hover { background: rgba(255, 255, 255, 0.11); }
+  .button.small { padding: 9px 16px; border-radius: 8px; font-size: 0.93rem; }
+  .button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 3px; border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) { .button { transition: none; } .button.primary:hover { transform: none; } }
+
+  /* ---- Dark top: bar and hero ---- */
+  .top { color: #eaf2fb; background:
+      radial-gradient(900px 480px at 78% 8%, rgba(0, 120, 212, 0.38), transparent 62%),
+      radial-gradient(700px 420px at 8% 0%, rgba(76, 194, 255, 0.13), transparent 60%),
+      linear-gradient(180deg, var(--navy-800), var(--navy-900));
+    position: relative; overflow: hidden; }
+  .top::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px; mask-image: linear-gradient(180deg, #000 0%, transparent 78%); -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 78%); }
+  .top > * { position: relative; }
+  .bar .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.12rem; color: #fff; text-decoration: none; letter-spacing: -0.01em; }
+  .brand svg { width: 28px; height: 28px; }
+  nav { margin-left: auto; display: flex; gap: 26px; align-items: center; }
+  nav a.link { color: #c4d3e4; text-decoration: none; font-size: 0.95rem; }
+  nav a.link:hover { color: #fff; }
+  @media (max-width: 800px) { nav a.link { display: none; } }
+
+  .hero { padding: 56px 0 0; }
+  .hero .copy { max-width: 780px; margin: 0 auto; text-align: center; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: #cfe2f6; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); border-radius: 999px; padding: 6px 14px; margin-bottom: 26px; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: #5fe08a; box-shadow: 0 0 0 4px rgba(95, 224, 138, 0.18); }
+  .hero h1 { color: #fff; }
+  .hero h1 span { background: linear-gradient(90deg, #7fd0ff, #4cc2ff 45%, #9fe3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { font-size: clamp(1.08rem, 1.8vw, 1.28rem); color: #b9c9db; margin: 22px auto 34px; max-width: 37em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+  .hero .facts { margin-top: 18px; font-size: 0.88rem; color: #8fa3ba; }
+
+  /* ---- The drawing of the app (example results) ---- */
+  .stage { margin: 56px auto 0; max-width: 1000px; padding: 0 28px; }
+  .app { background: #fbfcfd; color: #1b1f26; border: 1px solid rgba(255, 255, 255, 0.5); border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -2px 0 rgba(255, 255, 255, 0.08), 0 30px 90px rgba(0, 0, 0, 0.55); overflow: hidden; font-size: 13px; line-height: 1.45; text-align: left; }
+  .app .chrome { display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-bottom: 1px solid #e6e9ee; color: #4b5563; background: #f3f5f8; }
+  .app .chrome svg { width: 15px; height: 15px; }
+  .app .chrome .ctl { margin-left: auto; display: flex; gap: 18px; color: #7b8794; font-size: 12px; }
+  .app .body { display: grid; grid-template-columns: 190px 1fr; }
+  .app .side { padding: 16px 10px; border-right: 1px solid #e6e9ee; background: #f7f8fa; }
+  .app .side small { display: block; font-size: 11px; font-weight: 600; color: #6b7684; margin: 10px 10px 4px; }
+  .app .side small:first-child { margin-top: 0; }
+  .app .side span { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 6px; color: #3b4653; }
+  .app .side span.on { background: #e9edf2; color: #10151c; box-shadow: inset 3px 0 0 #0078d4; font-weight: 600; }
+  .app .side span em { font-style: normal; color: #7b8794; font-size: 12px; }
+  .app .main { padding: 20px 22px 0; display: grid; gap: 10px; align-content: start; }
+  .app .main h4 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .app .tile { border: 1px solid #e3e7ec; background: #fff; border-radius: 8px; padding: 12px 14px; }
+  .app .verdict { display: flex; gap: 14px; align-items: center; }
+  .app .badge { width: 38px; height: 38px; border-radius: 50%; background: #9d5d00; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: none; }
+  .app .verdict b { display: block; font-size: 16px; }
+  .app .verdict span { color: #5d6875; }
+  .app .verdict .go { margin-left: auto; border: 1px solid #d5dae1; border-radius: 6px; padding: 6px 12px; color: #1b1f26; background: #fdfdfd; white-space: nowrap; }
+  .app .counts { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .app .counts b { display: block; font-size: 24px; font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: #8a94a1; }
+  .dot.good { background: #0f7b0f; } .dot.warn { background: #9d5d00; } .dot.info { background: #0078d4; } .dot.bad { background: #c42b1c; }
+  .app .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .app .areas b { display: block; }
+  .app .areas small { display: block; color: #6b7684; font-size: 11.5px; margin-bottom: 8px; }
+  .app .fade { height: 26px; }
+  @media (max-width: 760px) {
+    .app .body { grid-template-columns: 1fr; } .app .side { display: none; }
+    .app .counts { grid-template-columns: 1fr 1fr; row-gap: 10px; } .app .verdict .go { display: none; }
+  }
+  @media (max-width: 460px) { .app .areas { grid-template-columns: 1fr; } .stage { padding: 0 16px; } }
+
+  /* ---- Numbers strip ---- */
+  .numbers { border-bottom: 1px solid var(--line); background: var(--page); }
+  .numbers .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .numbers div { padding: 30px 12px; text-align: center; border-left: 1px solid var(--line); }
+  .numbers div:first-child { border-left: 0; }
+  .numbers b { display: block; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .numbers span { color: var(--muted); font-size: 0.92rem; }
+  @media (max-width: 700px) { .numbers .wrap { grid-template-columns: 1fr 1fr; } .numbers div:nth-child(3) { border-left: 0; } .numbers div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+  /* ---- Sections ---- */
+  section { padding: 96px 0; }
+  section.soft { background: var(--soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  @media (max-width: 700px) { section { padding: 64px 0; } }
+  .intro { max-width: 44em; margin-bottom: 44px; }
+  .intro.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .intro p { color: var(--muted); margin-top: 14px; font-size: 1.08rem; }
+  .intro p.eyebrow { color: var(--blue); margin-top: 0; font-size: 0.8rem; }
+
+  .grid { display: grid; gap: 18px; }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 1000px) { .grid.four { grid-template-columns: 1fr 1fr; } .grid.three { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grid.four, .grid.three { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+  .card h3 { margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 0.97rem; }
+  .card ul { margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.95rem; display: grid; gap: 7px; }
+  .card li { padding-left: 20px; position: relative; }
+  .card li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); opacity: 0.75; }
+  .icon { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 18px; color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, transparent); border: 1px solid color-mix(in srgb, var(--blue) 22%, transparent); }
+  .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .count { font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* ---- Two-column feature: text beside a drawing of a finding ---- */
+  .split { display: grid; grid-template-columns: 1fr 1.05fr; gap: 64px; align-items: center; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; gap: 36px; } }
+  .ticks { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+  .ticks li { padding-left: 38px; position: relative; }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .ticks li::after { content: ""; position: absolute; left: 7px; top: 9px; width: 10px; height: 5px; border-left: 2.2px solid var(--good); border-bottom: 2.2px solid var(--good); transform: rotate(-45deg); }
+  .ticks b { display: block; }
+  .ticks span { color: var(--muted); font-size: 0.97rem; }
+
+  .finding { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; font-size: 0.93rem; }
+  .finding .head { display: flex; gap: 14px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+  .finding .mark { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); font-weight: 700; flex: none; }
+  .finding .head b { display: block; font-size: 1.02rem; }
+  .finding .head span { color: var(--muted); font-size: 0.86rem; }
+  .finding .inner { padding: 20px 22px 22px; display: grid; gap: 14px; }
+  .finding .label { font-weight: 600; }
+  .finding ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 9px; }
+  .finding ol li { counter-increment: s; padding-left: 34px; position: relative; color: var(--muted); }
+  .finding ol li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 0.78rem; font-weight: 700; display: grid; place-items: center; }
+  .finding .open { justify-self: start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 0.9rem; }
+
+  /* ---- Steps ---- */
+  .steps { counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; margin: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+  .steps li { counter-increment: step; padding: 30px 26px; border-left: 1px solid var(--line); }
+  .steps li:first-child { border-left: 0; }
+  .steps li::before { content: "0" counter(step); display: block; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.08em; color: var(--blue); margin-bottom: 14px; }
+  .steps p { color: var(--muted); font-size: 0.95rem; margin-top: 8px; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } .steps li:nth-child(3) { border-left: 0; } .steps li:nth-child(n+3) { border-top: 1px solid var(--line); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } .steps li { border-left: 0; } .steps li + li { border-top: 1px solid var(--line); } }
+
+  /* ---- Tables ---- */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.96rem; min-width: 560px; }
+  th, td { text-align: left; padding: 15px 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--soft); }
+  tbody th { font-weight: 600; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+
+  /* ---- Questions ---- */
+  .faq { max-width: 800px; margin: 0 auto; display: grid; gap: 12px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 22px; }
+  summary { cursor: pointer; list-style: none; padding: 18px 28px 18px 0; font-weight: 600; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; position: absolute; right: 4px; top: 50%; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform 0.15s ease; }
+  details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  details p { color: var(--muted); padding: 0 0 20px; margin: 0; }
+
+  /* ---- Download ---- */
+  .download .box { color: #eaf2fb; text-align: center; border-radius: 22px; padding: 72px 28px; position: relative; overflow: hidden;
+    background: radial-gradient(700px 320px at 50% 0%, rgba(0, 120, 212, 0.55), transparent 65%), linear-gradient(180deg, var(--navy-700), var(--navy-900)); border: 1px solid rgba(255, 255, 255, 0.08); }
+  .download h2 { color: #fff; }
+  .download .box > p { color: #b9c9db; max-width: 36em; margin: 16px auto 32px; font-size: 1.08rem; }
+  .download .small-print { font-size: 0.88rem; color: #8fa3ba; margin: 20px auto 0; }
+  .notes { margin-top: 22px; }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; justify-content: space-between; }
+  footer .brand { color: var(--ink); font-size: 1rem; }
+  footer .brand svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="top" id="top">
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="IngressVane, top of page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6.2c0 4.6 3.2 8.3 8 9.8 4.8-1.5 8-5.2 8-9.8V5.5z" fill="none" stroke="#4cc2ff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        IngressVane
+      </a>
+      <nav aria-label="Sections">
+        <a class="link" href="#checks">What it checks</a>
+        <a class="link" href="#tools">Tools</a>
+        <a class="link" href="#privacy">Privacy</a>
+        <a class="link" href="#editions">Evaluation</a>
+        <a class="link" href="#questions">Questions</a>
+        <a class="button primary small" href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="headline">
+    <div class="wrap">
+      <div class="copy">
+        <div class="pill"><i></i>For Windows 10 and 11 · Nothing about your PC is uploaded</div>
+        <h1 id="headline">See what on your PC is exposed. <span>Fix it, step by step.</span></h1>
+        <p class="lead">IngressVane scans your computer in about ten seconds and explains, in plain language, what is open to other devices or weakly protected, with the exact steps to put it right.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/hemant-bigsun/IngressVane/raw/main/IngressVane-1.0.0-x64.msi"><!-- VERSION -->
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download for Windows
+          </a>
+          <a class="button ghost" href="#how">See how it works</a>
+        </div>
+        <p class="facts">Version 1.0.0 · 64-bit · 49 MB · Free 7-day evaluation, every feature included</p><!-- VERSION -->
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="app" role="img" aria-label="Drawing of the IngressVane overview page with example results: one thing worth fixing; 22 checks, of which 17 passed, 1 has issues and 4 are good to know.">
+        <div class="chrome">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6.2c0 4.6 3.2 8.3 8 9.8 4.8-1.5 8-5.2 8-9.8V5.5z" fill="none" stroke="#0078d4" stroke-width="2" stroke-linejoin="round"/></svg>
+          IngressVane
+          <span class="ctl" aria-hidden="true"><span>—</span><span>☐</span><span>✕</span></span>
+        </div>
+        <div class="body">
+          <div class="side">
+            <small>Results</small>
+            <span class="on">Overview</span><span>To fix <em>1</em></span><span>Good to know <em>4</em></span><span>Passed <em>17</em></span>
+            <small>Network</small>
+            <span>Open ports</span><span>Connections</span>
+            <small>Tools</small>
+            <span>Clean up</span><span>Programs</span>
+          </div>
+          <div class="main">
+            <h4>Overview</h4>
+            <div class="tile verdict">
+              <div class="badge">!</div>
+              <div><b>1 thing is worth fixing</b><span>Scanned today at 10:42.</span></div>
+              <div class="go">See what to fix</div>
+            </div>
+            <div class="tile counts">
+              <div><b>22</b><span class="dot"></span>Checks available</div>
+              <div><b>17</b><span class="dot good"></span>Passed</div>
+              <div><b>1</b><span class="dot warn"></span>Have issues</div>
+              <div><b>4</b><span class="dot info"></span>Good to know</div>
+            </div>
+            <div class="areas">
+              <div class="tile"><b>Network</b><small>Firewall, open ports, remote access</small><span class="dot good"></span>Nothing to fix · 8 passed</div>
+              <div class="tile"><b>Browser</b><small>Chrome version, extensions, permissions</small><span class="dot warn"></span>1 to fix · 3 passed</div>
+            </div>
+            <div class="fade"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main id="main">
+
+  <div class="numbers" aria-label="At a glance">
+    <div class="wrap">
+      <div><b>22</b><span>security checks</span></div>
+      <div><b>~10 s</b><span>for a full scan</span></div>
+      <div><b>0</b><span>details about your PC uploaded</span></div>
+      <div><b>7 days</b><span>of every feature, free</span></div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">How it works</p>
+        <h2>From “is my PC safe?” to a short list you can act on.</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Scan</h3><p>Press “Scan now”. The scan only reads your settings; it takes about ten seconds and changes nothing.</p></li>
+        <li><h3>Read the results</h3><p>Findings are sorted into To fix, Good to know and Passed, most serious first.</p></li>
+        <li><h3>Fix, step by step</h3><p>Each finding lists the steps, with a button that opens the right Windows settings page.</p></li>
+        <li><h3>See what changed</h3><p>With the daily scan on, History shows what changed on your computer, day by day.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="soft">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Plain language</p>
+        <h2>Written for people, not for security teams.</h2>
+        <ul class="ticks">
+          <li><b>What it means</b><span>One sentence on what the scan found, without jargon.</span></li>
+          <li><b>Why it matters</b><span>What could actually happen if it is left as it is.</span></li>
+          <li><b>How to fix it</b><span>Numbered steps, and a button straight to the right settings page.</span></li>
+          <li><b>No alarm over normal things</b><span>Things that are normal on a home PC are filed under “Good to know”, not shouted about.</span></li>
+        </ul>
+      </div>
+      <div class="finding" role="img" aria-label="Drawing of one example finding: Chrome is out of date, with what it means, why it matters and two steps to fix it.">
+        <div class="head">
+          <div class="mark">!</div>
+          <div><b>Chrome is out of date</b><span>Worth fixing · Browser</span></div>
+        </div>
+        <div class="inner">
+          <p>This computer has an older version of Chrome than the current one.</p>
+          <p><span class="label">Why it matters:</span> <span class="muted">each new version fixes security holes. Websites can use holes in old versions to attack the computer just by being visited.</span></p>
+          <ol>
+            <li>In Chrome, open the menu (three dots) &gt; Help &gt; About Google Chrome.</li>
+            <li>Wait for the update to download, then choose “Relaunch”.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="checks">
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">What it checks</p>
+        <h2>22 checks across the four places problems hide.</h2>
+        <p>Any check can be switched off in Settings.</p>
+      </div>
+      <div class="grid four">
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></div>
+          <p class="count">5 checks</p>
+          <h3>Network</h3>
+          <ul>
+            <li>Firewall and network type</li>
+            <li>Open ports, and who can reach each</li>
+            <li>Remote Desktop</li>
+            <li>Old file sharing and router port forwarding</li>
+            <li>Outgoing connections</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9.5 6.8h.01"/></svg></div>
+          <p class="count">4 checks</p>
+          <h3>Browser (Chrome)</h3>
+          <ul>
+            <li>Updates</li>
+            <li>Extensions and site permissions</li>
+            <li>Download control</li>
+            <li>Privacy settings</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 11 4.4v7.1H4zM12.5 4.2 20 3v8.5h-7.5zM4 12.9h7v7.2L4 19zM12.5 12.9H20V21l-7.500-1.200z"/></svg></div>
+          <p class="count">12 checks</p>
+          <h3>Windows settings</h3>
+          <ul>
+            <li>Antivirus and automatic updates</li>
+            <li>Disk encryption</li>
+            <li>Accounts, passwords and screen lock</li>
+            <li>Start-up programs and unused services</li>
+            <li>Backup, PowerShell, USB, clock and IIS</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/></svg></div>
+          <p class="count">1 check</p>
+          <h3>Installed software</h3>
+          <ul>
+            <li>Programs that no longer get security fixes</li>
+            <li>Programs with an update waiting</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft" id="tools">
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">Tools</p>
+        <h2>Tidy up while you are there.</h2>
+        <p>Each tool acts only on what you tick, and asks before it does anything.</p>
+      </div>
+      <div class="grid three">
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></div><h3>Junk files</h3><p>Measure, then delete temporary files, browser cache, thumbnails and error reports.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div><h3>Duplicate files</h3><p>Find identical files in your personal folders. Copies go to the Recycle Bin, and one is always kept.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7.500 5.600a8 8 0 1 0 9 0"/></svg></div><h3>Start-up programs</h3><p>Switch off programs that start with Windows, and switch them back on later.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg></div><h3>Installed programs</h3><p>Search, sort by size or date, and uninstall what you no longer use.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>Open ports</h3><p>Close a port to other devices with one click, and reopen it the same way.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7M17 15l3 3-3 3"/></svg></div><h3>Registry leftovers</h3><p>Remove entries that point to programs that are gone. A backup is saved first.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Privacy</p>
+        <h2>Your computer’s details stay on your computer.</h2>
+        <p class="muted" style="margin-top:14px;font-size:1.08rem">No account, no sign-in, no background service. A security tool should not be one more thing that knows about you.</p>
+      </div>
+      <ul class="ticks" style="margin-top:0">
+        <li><b>Nothing about your computer is uploaded</b><span>Scan results, history and settings are kept in a folder on your own computer.</span></li>
+        <li><b>The only downloads are public lists</b><span>Current software versions. The same lists are requested whatever is installed.</span></li>
+        <li><b>The scan only reads</b><span>It changes something only when you ask, after a confirmation.</span></li>
+        <li><b>A licence key is checked online</b><span>That sends only the key, a random code made on your computer and the app’s version number.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="soft">
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">In your control</p>
+        <h2>Everything it can change, and how to undo it.</h2>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Action</th><th scope="col">What happens</th><th scope="col">Undo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Close a port</th><td>Adds one named Windows Firewall rule.</td><td>Reopen the port.</td></tr>
+            <tr><th scope="row">Block USB drives</th><td>Turns off Windows’ USB storage driver. Keyboards and mice keep working.</td><td>Allow them again in Settings.</td></tr>
+            <tr><th scope="row">Daily scan</th><td>Adds one scheduled task.</td><td>Switch it off in Settings.</td></tr>
+            <tr><th scope="row">Clean junk files</th><td>Deletes the categories you tick.</td><td>None; they are deleted for good.</td></tr>
+            <tr><th scope="row">Remove duplicates</th><td>Moves the copies you tick to the Recycle Bin.</td><td>Restore from the Recycle Bin.</td></tr>
+            <tr><th scope="row">Registry leftovers</th><td>Removes the entries, after saving a backup file.</td><td>Double-click the backup.</td></tr>
+            <tr><th scope="row">Start-up switch</th><td>Marks the program as off, as Task Manager does.</td><td>Switch it back on.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="editions">
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">Evaluation</p>
+        <h2>Every feature, free for 7 days.</h2>
+        <p>No account and no payment details to start. After the 7 days, IngressVane needs a licence key to keep working.</p>
+      </div>
+      <div class="grid three">
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>During the 7 days</h3><p>The whole app works: all 22 checks, the tools, the daily scan and History, and the one-click fixes.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>When they end</h3><p>The app stops and shows where to buy a licence and where to enter a key. Nothing on your computer is changed, and your scan history is kept.</p></div>
+        <div class="card"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16 7l3 3M14 9l2 2"/></svg></div><h3>With a licence key</h3><p>Enter the key in the app and everything is back on. To buy a key, contact Bigsun.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft" id="questions">
+    <div class="wrap">
+      <div class="intro center">
+        <p class="eyebrow">Questions</p>
+        <h2>Good things to ask before installing.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Does it replace my antivirus?</summary>
+          <p>No. An antivirus looks for malicious files. IngressVane looks at how the computer is set up: what is open to other devices, what is out of date, and which protections are switched off. It also checks that your antivirus is on and up to date.</p>
+        </details>
+        <details>
+          <summary>Will it change anything on my computer?</summary>
+          <p>The scan only reads. Changes happen only when you press a button for one, after a confirmation, and the table above lists every one of them with how to undo it.</p>
+        </details>
+        <details>
+          <summary>Does it need administrator rights?</summary>
+          <p>Not to run or to scan. Installing asks once. A few actions, such as closing a port, ask Windows for administrator permission at that moment, and an optional deeper scan does the same.</p>
+        </details>
+        <details>
+          <summary>Does it run in the background?</summary>
+          <p>No. If you turn on the daily scan, Windows starts it once a day, it records what changed, and it closes again. The window opens only when something new needs fixing.</p>
+        </details>
+        <details>
+          <summary>What happens after the 7 days?</summary>
+          <p>The app stops and shows a screen with how to buy a licence and where to enter a key. Nothing on your computer is changed and your scan history is kept. Entering a key turns everything back on.</p>
+        </details>
+        <details>
+          <summary>Why does Windows warn me when I run the installer?</summary>
+          <p>The installer is not yet signed, so Windows may say “Windows protected your PC”. Choose “More info”, then “Run anyway”.</p>
+        </details>
+        <details>
+          <summary>How do I remove it?</summary>
+          <p>Use “Installed apps” in Windows Settings. The daily-scan task and any firewall rules the app added are removed too.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="wrap">
+      <div class="box">
+        <h2>Know where your PC stands in ten seconds.</h2>
+        <p>One installer, nothing else to install first. Every feature works for 7 days; after that, a licence key keeps it running.</p>
+        <a class="button primary" href="https://github.com/hemant-bigsun/IngressVane/raw/main/IngressVane-1.0.0-x64.msi"><!-- VERSION -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.500-4.500M12 15l4.500-4.500M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Windows
+        </a>
+        <p class="small-print">Version 1.0.0 · Windows 10 and 11, 64-bit · 49 MB</p><!-- VERSION -->
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500 4 5.500v6.200c0 4.600 3.200 8.300 8 9.800 4.800-1.500 8-5.200 8-9.800V5.500z" fill="none" stroke="#0078d4" stroke-width="1.800" stroke-linejoin="round"/></svg>
+      IngressVane
+    </a>
+    <span>© Bigsun. Windows and Chrome are trademarks of their owners.</span>
+  </div>
+</footer>
+
+</body>
+</html>
