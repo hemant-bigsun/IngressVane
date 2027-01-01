@@ -10,7 +10,9 @@
     One self-contained page: no scripts, fonts or images are loaded from anywhere else.
     The download buttons link to the installer on GitHub:
     https://github.com/hemant-bigsun/IngressVane/raw/main/IngressVane-1.0.3-x64.msi
-    When the version changes, update the places marked VERSION (the two links and the two version lines).
+    and for Linux:
+    https://github.com/hemant-bigsun/IngressVane/raw/main/ingressvane_1.0.3_amd64.deb
+    When the version changes, update the places marked VERSION (the links and the version lines).
     The pictures of the app are drawings with example results, not screenshots.
 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 4 5.5v6.2c0 4.6 3.2 8.3 8 9.8 4.8-1.5 8-5.2 8-9.8V5.5z' fill='none' stroke='%230078D4' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -280,7 +282,7 @@
   <section class="hero" aria-labelledby="headline">
     <div class="wrap">
       <div class="copy">
-        <div class="pill"><i></i>For Windows 10 and 11 · Nothing about your PC is uploaded</div>
+        <div class="pill"><i></i>For Windows 10 and 11 · Linux preview · Nothing about your PC is uploaded</div>
         <h1 id="headline">See what on your PC is exposed. <span>Fix it, step by step.</span></h1>
         <p class="lead">IngressVane scans your computer in about ten seconds and explains, in plain language, what is open to other devices or weakly protected, with the exact steps to put it right.</p>
         <div class="actions">
@@ -291,6 +293,7 @@
           <a class="button ghost" href="#how">See how it works</a>
         </div>
         <p class="facts">Version 1.0.3 · 64-bit · 49 MB · Free 7-day evaluation, every feature included</p><!-- VERSION -->
+        <p class="facts" style="margin-top:6px">On Ubuntu, Debian or Linux Mint? <a href="#download" style="color:#cfe3f8">Try the Linux preview</a>.</p>
       </div>
     </div>
 
@@ -550,6 +553,10 @@
           <p>The installer is not yet signed, so Windows may say “Windows protected your PC”. Choose “More info”, then “Run anyway”.</p>
         </details>
         <details>
+          <summary>Is there a version for Linux or Mac?</summary>
+          <p>There is an early preview for Ubuntu, Debian and Linux Mint. It runs the scan and explains each result, but it does not yet have the clean-up tools, the one-click fixes or the daily scan, and it has had far less testing than the Windows version. To install it, download the .deb file and open it, or run <code>sudo apt install ./ingressvane_1.0.3_amd64.deb</code> in the folder you saved it to. A Mac version is planned.</p>
+        </details>
+        <details>
           <summary>Who makes IngressVane?</summary>
           <p>Bigsun Technologies Pvt. Ltd., a company in Navi Mumbai that has built business software in India since 2009. You can read about the company at <a href="https://bigsunworld.com/" rel="noopener">bigsunworld.com</a>.</p>
         </details>
@@ -594,6 +601,11 @@
           Download for Windows
         </a>
         <p class="small-print">Version 1.0.3 · Windows 10 and 11, 64-bit · 49 MB</p><!-- VERSION -->
+        <p style="margin:34px auto 0"><a class="button ghost" href="https://github.com/hemant-bigsun/IngressVane/raw/main/ingressvane_1.0.3_amd64.deb"><!-- VERSION -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download the Linux preview (.deb)
+        </a></p>
+        <p class="small-print">Preview 1.0.3 · Ubuntu, Debian and Linux Mint, 64-bit · 35 MB · The scan only; the clean-up tools and one-click fixes are Windows-only for now</p><!-- VERSION -->
       </div>
     </div>
   </section>
